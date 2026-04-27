@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog — Inkwell</title>
+  <link rel="stylesheet" href="../assets/css/global.css" />
+  <style>
+    .blog-layout { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
+    .blog-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.875rem; margin-bottom: 32px; transition: color 0.2s; }
+    .blog-back:hover { color: var(--text-0); }
+
+    /* Hero Image */
+    .blog-cover { border-radius: var(--radius-xl); overflow: hidden; margin-bottom: 40px; max-height: 480px; }
+    .blog-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Category badge */
+    .blog-cat-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; background: rgba(124,106,247,0.12);
+      border: 1px solid rgba(124,106,247,0.25); border-radius: 100px;
+      font-size: 0.78rem; font-weight: 700; color: var(--accent-2);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 20px;
+    }
+    .blog-title { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 24px; }
+
+    /* Author strip */
+    .author-strip {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .author-strip-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+    .author-strip-info { flex: 1; }
+    .author-strip-name { font-weight: 600; color: var(--text-0); }
+    .author-strip-meta { font-size: 0.8rem; color: var(--text-2); margin-top: 2px; }
+    .blog-action-btns { display: flex; gap: 8px; }
+    .action-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 18px; border-radius: 100px; font-size: 0.85rem; font-weight: 600;
+      background: var(--bg-2); border: 1px solid var(--border); color: var(--text-1);
+      transition: all 0.2s; cursor: pointer;
+    }
+    .action-btn svg { width: 16px; height: 16px; }
+    .action-btn:hover { border-color: var(--border-hover); color: var(--text-0); }
+    .action-btn.liked { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.08); }
+    .action-btn.liked svg { fill: #f87171; }
+    .action-btn.bookmarked { color: var(--accent-2); border-color: rgba(124,106,247,0.4); background: rgba(124,106,247,0.08); }
+    .action-btn.bookmarked svg { fill: var(--accent-2); }
+
+    /* Blog content */
+    .blog-content {
+      font-size: 1.08rem; line-height: 1.85; color: var(--text-1);
+      margin-bottom: 56px;
+    }
+    .blog-content h2 { font-family: var(--font-display); font-size: 1.6rem; color: var(--text-0); margin: 36px 0 16px; }
+    .blog-content h3 { font-family: var(--font-display); font-size: 1.25rem; color: var(--text-0); margin: 28px 0 12px; }
+    .blog-content p { margin-bottom: 20px; }
+    .blog-content a { color: var(--accent-2); text-decoration: underline; }
+    .blog-content blockquote {
+      border-left: 3px solid var(--accent); padding: 16px 24px;
+      background: rgba(124,106,247,0.06); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 28px 0; color: var(--text-0); font-style: italic;
+    }
+    .blog-content code {
+      background: rgba(255,255,255,0.07); padding: 3px 8px;
+      border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.9em;
+    }
+    .blog-content pre {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 24px; overflow-x: auto; margin: 24px 0;
+    }
+    .blog-content pre code { background: none; padding: 0; }
+    .blog-content ul, .blog-content ol { padding-left: 28px; margin-bottom: 20px; }
+    .blog-content li { margin-bottom: 8px; }
+    .blog-content img { border-radius: var(--radius-md); margin: 24px 0; width: 100%; }
+
+    /* Tags footer */
+    .blog-tags { display: flex; gap: 8px; flex-wrap: wrap; padding: 24px 0; border-top: 1px solid var(--border); margin-bottom: 48px; }
+
+    /* Author card */
+    .author-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 32px; margin-bottom: 48px;
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+    .author-card-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .author-card-name { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 6px; }
+    .author-card-bio { font-size: 0.875rem; color: var(--text-2); line-height: 1.6; }
+
+    /* Owner actions */
+    .owner-actions {
+      display: flex; gap: 10px; padding: 20px 0; border-top: 1px solid var(--border); margin-bottom: 24px;
+    }
+
+    /* Comments */
+    .comments-section { border-top: 1px solid var(--border); padding-top: 48px; }
+    .comments-title { font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 28px; }
+    .comment-form { margin-bottom: 36px; }
+    .comment-form textarea {
+      width: 100%; padding: 14px 16px; background: var(--bg-2);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      color: var(--text-0); font-size: 0.9rem; line-height: 1.6;
+      outline: none; resize: vertical; min-height: 100px; transition: border-color 0.2s;
+      font-family: var(--font-body);
+    }
+    .comment-form textarea:focus { border-color: var(--accent); }
+    .comment-form-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .comment { padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .comment:last-child { border-bottom: none; }
+    .comment-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .comment-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+    .comment-author { font-weight: 600; font-size: 0.875rem; color: var(--text-0); }
+    .comment-time { font-size: 0.78rem; color: var(--text-2); }
+    .comment-content { font-size: 0.9rem; line-height: 1.65; color: var(--text-1); padding-left: 44px; }
+    .comment-actions { padding-left: 44px; margin-top: 8px; display: flex; gap: 12px; }
+    .comment-action-btn { font-size: 0.78rem; color: var(--text-2); transition: color 0.2s; cursor: pointer; }
+    .comment-action-btn:hover { color: var(--text-0); }
+    .reply-form { padding-left: 44px; margin-top: 12px; display: none; }
+    .reply-form textarea {
+      width: 100%; padding: 10px 14px; background: var(--bg-2);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      color: var(--text-0); font-size: 0.875rem; line-height: 1.5; outline: none; resize: none;
+      font-family: var(--font-body); min-height: 70px;
+    }
+    .reply-form textarea:focus { border-color: var(--accent); }
+    .replies { padding-left: 44px; margin-top: 12px; border-left: 2px solid var(--border); padding-top: 8px; }
+    .login-to-comment { text-align: center; padding: 24px; background: var(--bg-2); border-radius: var(--radius-md); color: var(--text-2); font-size: 0.9rem; }
+    .login-to-comment a { color: var(--accent-2); font-weight: 600; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="home.html" class="nav-logo"><div class="nav-logo-icon">✒</div>Inkwell</a>
+    <div class="nav-right" style="margin-left:auto">
+      <a href="login.html" class="nav-login">Log in</a>
+      <a href="signup.html" class="nav-signup btn">Sign up</a>
+      <div class="nav-user" id="navUser" style="display:none">
+        <img class="user-avatar" src="" alt="avatar" />
+        <span class="user-name"></span>
+        <div class="user-dropdown">
+          <a class="dropdown-item" href="profile.html">Profile</a>
+          <a class="dropdown-item" href="create.html">Write</a>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-item" onclick="Auth.logout()">Logout</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-body">
+  <div class="blog-layout" id="blogLayout">
+    <div class="loader"><div class="spinner"></div><span class="loader-text">Loading article…</span></div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  updateNavAuth();
+  const params = new URLSearchParams(location.search);
+  const blogId = params.get("id");
+  if (!blogId) location.href = "/pages/home.html";
+
+  let blog = null;
+  let isLiked = false;
+  let isBookmarked = false;
+  const currentUser = Auth.getUser();
+
+  async function loadBlog() {
+    const layout = document.getElementById("blogLayout");
+    try {
+      blog = await API.getBlog(blogId);
+
+      // Update meta tags
+      document.title = `${blog.title} — Inkwell`;
+      document.querySelector('meta[name="description"]')?.setAttribute("content", blog.excerpt || "");
+
+      // Check liked / bookmarked
+      if (Auth.isLoggedIn()) {
+        const [likeRes, bmRes] = await Promise.allSettled([
+          API.checkLiked(blogId),
+          API.checkBookmarked(blogId),
+        ]);
+        isLiked = likeRes.value?.liked || false;
+        isBookmarked = bmRes.value?.bookmarked || false;
+      }
+
+      const tags = blog.tags ? blog.tags.split(",").map(t =>
+        `<span class="tag">${escHtml(t.trim())}</span>`).join("") : "";
+
+      const isOwner = currentUser && currentUser.id === blog.author_id;
+
+      layout.innerHTML = `
+        <a href="/pages/home.html" class="blog-back">← Back to articles</a>
+
+        ${blog.cover_image ? `<div class="blog-cover"><img src="${blog.cover_image}" alt="${escHtml(blog.title)}" onerror="this.parentElement.remove()"/></div>` : ""}
+
+        <div class="blog-cat-badge">${escHtml(blog.category)}</div>
+        <h1 class="blog-title">${escHtml(blog.title)}</h1>
+
+        <div class="author-strip">
+          <img class="author-strip-avatar" src="${getAvatar(blog.author)}" alt="${escHtml(blog.author?.username)}" />
+          <div class="author-strip-info">
+            <div class="author-strip-name">${escHtml(blog.author?.full_name || blog.author?.username)}</div>
+            <div class="author-strip-meta">${formatDate(blog.created_at)} · ${blog.read_time} min read · ${blog.views} views</div>
+          </div>
+          <div class="blog-action-btns">
+            <button class="action-btn ${isLiked ? 'liked' : ''}" id="likeBtn" onclick="toggleLike()">
+              <svg viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+              <span id="likeCount">${blog.likes_count}</span>
+            </button>
+            <button class="action-btn ${isBookmarked ? 'bookmarked' : ''}" id="bookmarkBtn" onclick="toggleBookmark()">
+              <svg viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              ${isBookmarked ? 'Saved' : 'Save'}
+            </button>
+          </div>
+        </div>
+
+        ${isOwner ? `
+        <div class="owner-actions">
+          <a href="/pages/create.html?edit=${blog.id}" class="btn btn-secondary btn-sm">✏️ Edit</a>
+          <button class="btn btn-danger btn-sm" onclick="deleteBlog()">🗑 Delete</button>
+        </div>` : ""}
+
+        <div class="blog-content">${blog.content}</div>
+
+        ${tags ? `<div class="blog-tags">${tags}</div>` : ""}
+
+        <div class="author-card">
+          <img class="author-card-avatar" src="${getAvatar(blog.author)}" alt="${escHtml(blog.author?.username)}" />
+          <div>
+            <div class="author-card-name">${escHtml(blog.author?.full_name || blog.author?.username)}</div>
+            <div class="author-card-bio">${escHtml(blog.author?.bio || "Inkwell writer — sharing ideas one article at a time.")}</div>
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-title" id="commentsTitle">Comments (${blog.comments_count})</div>
+          ${Auth.isLoggedIn() ? `
+          <div class="comment-form">
+            <textarea id="commentInput" placeholder="Share your thoughts…"></textarea>
+            <div class="comment-form-footer">
+              <button class="btn btn-primary btn-sm" onclick="submitComment()">Post Comment</button>
+            </div>
+          </div>` : `
+          <div class="login-to-comment">
+            <a href="/pages/login.html">Log in</a> to join the discussion
+          </div>`}
+          <div id="commentsList"></div>
+        </div>
+      `;
+
+      loadComments();
+    } catch (e) {
+      layout.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Blog not found</div><div class="empty-sub">${e.message}</div><a href="/pages/home.html" class="btn btn-primary" style="margin-top:16px">Back Home</a></div>`;
+    }
+  }
+
+  async function toggleLike() {
+    if (!Auth.isLoggedIn()) { showToast("Please login to like blogs", "info"); return; }
+    try {
+      const res = await API.toggleLike(blogId);
+      isLiked = res.liked;
+      const btn = document.getElementById("likeBtn");
+      btn.classList.toggle("liked", isLiked);
+      btn.querySelector("svg").setAttribute("fill", isLiked ? "currentColor" : "none");
+      document.getElementById("likeCount").textContent = res.likes_count;
+      showToast(isLiked ? "Liked! ❤️" : "Unliked");
+    } catch (e) { showToast(e.message, "error"); }
+  }
+
+  async function toggleBookmark() {
+    if (!Auth.isLoggedIn()) { showToast("Please login to save blogs", "info"); return; }
+    try {
+      const res = await API.toggleBookmark(blogId);
+      isBookmarked = res.bookmarked;
+      const btn = document.getElementById("bookmarkBtn");
+      btn.classList.toggle("bookmarked", isBookmarked);
+      btn.querySelector("svg").setAttribute("fill", isBookmarked ? "currentColor" : "none");
+      btn.childNodes[btn.childNodes.length - 1].textContent = isBookmarked ? " Saved" : " Save";
+      showToast(isBookmarked ? "Saved to bookmarks!" : "Removed from bookmarks");
+    } catch (e) { showToast(e.message, "error"); }
+  }
+
+  async function deleteBlog() {
+    if (!confirm("Delete this blog? This cannot be undone.")) return;
+    try {
+      await API.deleteBlog(blogId);
+      showToast("Blog deleted");
+      setTimeout(() => location.href = "/pages/home.html", 700);
+    } catch (e) { showToast(e.message, "error"); }
+  }
+
+  async function loadComments() {
+    const list = document.getElementById("commentsList");
+    if (!list) return;
+    try {
+      const comments = await API.getComments(blogId);
+      if (!comments.length) {
+        list.innerHTML = `<div style="padding:32px 0;text-align:center;color:var(--text-2);font-size:0.9rem">Be the first to comment!</div>`;
+        return;
+      }
+      list.innerHTML = comments.map(c => renderComment(c)).join("");
+    } catch {}
+  }
+
+  function renderComment(c, isReply = false) {
+    const isOwn = currentUser && currentUser.id === c.user_id;
+    const replies = (c.replies || []).map(r => renderComment(r, true)).join("");
+    return `
+      <div class="comment" data-id="${c.id}">
+        <div class="comment-header">
+          <img class="comment-avatar" src="${getAvatar(c.user)}" alt="${escHtml(c.user?.username)}" />
+          <span class="comment-author">${escHtml(c.user?.full_name || c.user?.username)}</span>
+          <span class="comment-time">${timeAgo(c.created_at)}</span>
+        </div>
+        <div class="comment-content">${escHtml(c.content)}</div>
+        <div class="comment-actions">
+          ${Auth.isLoggedIn() && !isReply ? `<span class="comment-action-btn" onclick="toggleReplyForm(${c.id})">Reply</span>` : ""}
+          ${isOwn ? `<span class="comment-action-btn" onclick="deleteComment(${c.id})" style="color:var(--red)">Delete</span>` : ""}
+        </div>
+        ${Auth.isLoggedIn() && !isReply ? `
+        <div class="reply-form" id="replyForm-${c.id}">
+          <textarea placeholder="Write a reply…" id="replyInput-${c.id}"></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+            <button class="btn btn-secondary btn-sm" onclick="toggleReplyForm(${c.id})">Cancel</button>
+            <button class="btn btn-primary btn-sm" onclick="submitReply(${c.id})">Reply</button>
+          </div>
+        </div>` : ""}
+        ${replies ? `<div class="replies">${replies}</div>` : ""}
+      </div>`;
+  }
+
+  function toggleReplyForm(commentId) {
+    const form = document.getElementById(`replyForm-${commentId}`);
+    if (form) form.style.display = form.style.display === "block" ? "none" : "block";
+  }
+
+  async function submitComment() {
+    const input = document.getElementById("commentInput");
+    const content = input.value.trim();
+    if (!content) return;
+    try {
+      await API.addComment(blogId, { content });
+      input.value = "";
+      showToast("Comment posted!");
+      loadComments();
+    } catch (e) { showToast(e.message, "error"); }
+  }
+
+  async function submitReply(parentId) {
+    const input = document.getElementById(`replyInput-${parentId}`);
+    const content = input.value.trim();
+    if (!content) return;
+    try {
+      await API.addComment(blogId, { content, parent_id: parentId });
+      showToast("Reply posted!");
+      loadComments();
+    } catch (e) { showToast(e.message, "error"); }
+  }
+
+  async function deleteComment(commentId) {
+    if (!confirm("Delete this comment?")) return;
+    try {
+      await API.deleteComment(commentId);
+      showToast("Comment deleted");
+      loadComments();
+    } catch (e) { showToast(e.message, "error"); }
+  }
+
+  loadBlog();
+</script>
+</body>
+</html>

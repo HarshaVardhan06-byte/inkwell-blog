@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inkwell — Where Ideas Flow</title>
+  <meta name="description" content="Inkwell is a modern blog platform for writers, thinkers, and creators. Read, write and share ideas that matter." />
+  <meta name="keywords" content="blog, writing, technology, programming, design, stories" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Inkwell — Where Ideas Flow" />
+  <meta property="og:description" content="A modern platform for writers and readers." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="../assets/css/global.css" />
+  <style>
+    /* ── SORT & FILTER BAR ── */
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 28px;
+    }
+    .sort-select {
+      padding: 8px 32px 8px 14px; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 100px; color: var(--text-1); font-size: 0.83rem; outline: none;
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237878a0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      transition: all 0.2s;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+    /* ── TRENDING PILL CARDS ── */
+    .trending-scroll {
+      display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .trending-scroll::-webkit-scrollbar { display: none; }
+    .trending-card {
+      flex-shrink: 0; width: 300px; background: var(--bg-1);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      overflow: hidden; transition: all 0.3s; display: flex; flex-direction: column;
+    }
+    .trending-card:hover { border-color: var(--border-hover); transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .trending-card-img { height: 160px; overflow: hidden; background: var(--bg-3); }
+    .trending-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .trending-card:hover .trending-card-img img { transform: scale(1.06); }
+    .trending-card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .trending-rank { font-size: 0.7rem; font-weight: 700; color: var(--accent-2); text-transform: uppercase; letter-spacing: 0.08em; }
+    .trending-title {
+      font-family: var(--font-display); font-size: 1rem; line-height: 1.3; color: var(--text-0);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .trending-meta { font-size: 0.78rem; color: var(--text-2); margin-top: auto; }
+    /* ── SIDE LAYOUT ── */
+    .content-layout { display: grid; grid-template-columns: 1fr 320px; gap: 40px; align-items: start; }
+    .sidebar { display: flex; flex-direction: column; gap: 28px; position: sticky; top: calc(var(--nav-h) + 20px); }
+    .sidebar-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px; overflow: hidden;
+    }
+    .sidebar-title { font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 18px; color: var(--text-0); }
+    .sidebar-blog {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sidebar-blog:last-child { border-bottom: none; }
+    .sidebar-blog:hover .sidebar-blog-title { color: var(--accent-2); }
+    .sidebar-blog-img { width: 56px; height: 56px; border-radius: var(--radius-sm); object-fit: cover; flex-shrink: 0; background: var(--bg-3); }
+    .sidebar-blog-info { flex: 1; min-width: 0; }
+    .sidebar-blog-title {
+      font-size: 0.85rem; font-weight: 600; color: var(--text-0); line-height: 1.35;
+      transition: color 0.2s;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .sidebar-blog-meta { font-size: 0.75rem; color: var(--text-2); margin-top: 5px; }
+    /* ── MOBILE ── */
+    @media (max-width: 960px) {
+      .content-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="home.html" class="nav-logo">
+      <div class="nav-logo-icon">✒</div>
+      Inkwell
+    </a>
+    <div class="nav-links">
+      <a href="home.html" class="nav-link active">Home</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+    </div>
+    <div class="nav-search">
+      <svg class="nav-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" id="navSearchInput" placeholder="Search articles..." autocomplete="off" />
+    </div>
+    <div class="nav-right">
+      <a href="create.html" class="btn-write">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        Write
+      </a>
+      <a href="login.html" class="nav-login">Log in</a>
+      <a href="signup.html" class="nav-signup btn">Sign up</a>
+      <div class="nav-user" id="navUser" style="display:none">
+        <img class="user-avatar" src="" alt="avatar" />
+        <span class="user-name"></span>
+        <div class="user-dropdown">
+          <a class="dropdown-item" href="profile.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+          </a>
+          <a class="dropdown-item" href="create.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Write Blog
+          </a>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-item" onclick="Auth.logout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Logout
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-body">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        The place for curious minds
+      </div>
+      <h1 class="hero-title">
+        Where great<br /><span>ideas come alive</span>
+      </h1>
+      <p class="hero-sub">Discover stories, ideas and expertise from writers on any topic. Start reading — or start writing.</p>
+      <div class="hero-actions">
+        <a href="signup.html" class="btn btn-primary">Start Writing Free</a>
+        <a href="#explore" class="btn btn-secondary">Explore Articles</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">🔥 Trending Now</h2>
+        <a href="#explore" class="section-link">See all →</a>
+      </div>
+      <div class="trending-scroll" id="trendingScroll">
+        <div class="loader"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT + SIDEBAR -->
+  <section class="section" id="explore">
+    <div class="container">
+      <div class="content-layout">
+        <!-- LEFT: Blog Feed -->
+        <div>
+          <!-- Category bar -->
+          <div class="category-bar" id="categoryBar">
+            <button class="cat-btn active" data-cat="All">All</button>
+          </div>
+
+          <!-- Filter bar -->
+          <div class="filter-bar" style="margin-top:16px">
+            <div id="searchResultLabel" style="font-size:0.85rem;color:var(--text-2)"></div>
+            <select class="sort-select" id="sortSelect">
+              <option value="latest">Latest</option>
+              <option value="popular">Most Popular</option>
+              <option value="title">A–Z Title</option>
+              <option value="category">Category</option>
+            </select>
+          </div>
+
+          <div class="blogs-grid" id="blogsFeed">
+            <div class="loader"><div class="spinner"></div></div>
+          </div>
+          <div class="pagination" id="paginationArea"></div>
+        </div>
+
+        <!-- RIGHT: Sidebar -->
+        <aside class="sidebar">
+          <!-- Recently Viewed -->
+          <div class="sidebar-card" id="recentlyViewedCard" style="display:none">
+            <div class="sidebar-title">🕐 Recently Viewed</div>
+            <div id="recentlyViewedList"></div>
+          </div>
+
+          <!-- Liked Blogs -->
+          <div class="sidebar-card" id="likedBlogsCard" style="display:none">
+            <div class="sidebar-title">❤️ Your Likes</div>
+            <div id="likedBlogsList"></div>
+          </div>
+
+          <!-- Recently Added -->
+          <div class="sidebar-card">
+            <div class="sidebar-title">✨ Recently Added</div>
+            <div id="recentlyAddedList">
+              <div class="loader" style="padding:20px"><div class="spinner" style="width:24px;height:24px"></div></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="home.html" class="nav-logo" style="justify-content:flex-start">
+          <div class="nav-logo-icon">✒</div> Inkwell
+        </a>
+        <p>A modern blogging platform for writers, thinkers, and creators. Share your ideas with the world.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="home.html">Home</a>
+        <a href="create.html">Write</a>
+        <a href="profile.html">Profile</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="contact.html">Contact</a>
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Inkwell. All rights reserved.</span>
+      <span>Built with ❤️ for writers</span>
+    </div>
+  </div>
+</footer>
+
+<script src="api.js"></script>
+<script>
+  // ── STATE ──────────────────────────────────────────────────────────────────
+  let currentPage = 1;
+  let currentCategory = "All";
+  let currentSort = "latest";
+  let currentSearch = "";
+  let searchTimer = null;
+  let likedIds = new Set();
+  let bookmarkedIds = new Set();
+
+  // ── INIT ───────────────────────────────────────────────────────────────────
+  document.addEventListener("DOMContentLoaded", async () => {
+    updateNavAuth();
+    await Promise.all([
+      loadCategories(),
+      loadTrending(),
+      loadRecentlyAdded(),
+      loadBlogs(),
+    ]);
+    if (Auth.isLoggedIn()) {
+      await Promise.all([
+        loadUserLikes(),
+        loadRecentlyViewed(),
+      ]);
+    }
+
+    // Nav search
+    document.getElementById("navSearchInput").addEventListener("input", (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        currentSearch = e.target.value.trim();
+        currentPage = 1;
+        loadBlogs();
+      }, 400);
+    });
+
+    // Sort
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      currentSort = e.target.value;
+      currentPage = 1;
+      loadBlogs();
+    });
+  });
+
+  // ── CATEGORIES ─────────────────────────────────────────────────────────────
+  async function loadCategories() {
+    try {
+      const cats = await API.getCategories();
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = `<button class="cat-btn active" data-cat="All">All</button>`;
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn";
+        btn.dataset.cat = cat;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentCategory = cat;
+          currentPage = 1;
+          loadBlogs();
+        });
+        bar.appendChild(btn);
+      });
+      bar.querySelector("[data-cat='All']").addEventListener("click", (e) => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        e.currentTarget.classList.add("active");
+        currentCategory = "All";
+        currentPage = 1;
+        loadBlogs();
+      });
+    } catch {}
+  }
+
+  // ── BLOGS FEED ─────────────────────────────────────────────────────────────
+  async function loadBlogs() {
+    const feed = document.getElementById("blogsFeed");
+    feed.innerHTML = `<div class="loader"><div class="spinner"></div><span class="loader-text">Loading articles...</span></div>`;
+    try {
+      const params = {
+        page: currentPage,
+        per_page: 9,
+        sort_by: currentSort,
+      };
+      if (currentCategory !== "All") params.category = currentCategory;
+      if (currentSearch) params.search = currentSearch;
+
+      const data = await API.getBlogs(params);
+
+      // Label
+      const label = document.getElementById("searchResultLabel");
+      label.textContent = currentSearch
+        ? `${data.total} result${data.total !== 1 ? "s" : ""} for "${currentSearch}"`
+        : `${data.total} article${data.total !== 1 ? "s" : ""}`;
+
+      if (!data.blogs.length) {
+        feed.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1">
+            <div class="empty-icon">📭</div>
+            <div class="empty-title">No articles found</div>
+            <div class="empty-sub">Try a different search or category.</div>
+          </div>`;
+        document.getElementById("paginationArea").innerHTML = "";
+        return;
+      }
+
+      feed.innerHTML = data.blogs.map(b =>
+        renderBlogCard(b, {
+          liked: likedIds.has(b.id),
+          bookmarked: bookmarkedIds.has(b.id)
+        })
+      ).join("");
+
+      renderPagination(data);
+    } catch (e) {
+      feed.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">⚠️</div><div class="empty-title">Failed to load</div><div class="empty-sub">${e.message}</div></div>`;
+    }
+  }
+
+  function renderPagination({ page, total_pages }) {
+    const area = document.getElementById("paginationArea");
+    if (total_pages <= 1) { area.innerHTML = ""; return; }
+    let html = `<button class="page-btn" onclick="changePage(${page - 1})" ${page === 1 ? "disabled" : ""}>‹</button>`;
+    for (let i = 1; i <= total_pages; i++) {
+      if (i === 1 || i === total_pages || Math.abs(i - page) <= 2)
+        html += `<button class="page-btn ${i === page ? "active" : ""}" onclick="changePage(${i})">${i}</button>`;
+      else if (Math.abs(i - page) === 3)
+        html += `<span style="color:var(--text-2);padding:0 4px">…</span>`;
+    }
+    html += `<button class="page-btn" onclick="changePage(${page + 1})" ${page === total_pages ? "disabled" : ""}>›</button>`;
+    area.innerHTML = html;
+  }
+
+  function changePage(p) {
+    currentPage = p;
+    loadBlogs();
+    document.getElementById("explore").scrollIntoView({ behavior: "smooth" });
+  }
+
+  // ── TRENDING ───────────────────────────────────────────────────────────────
+  async function loadTrending() {
+    const el = document.getElementById("trendingScroll");
+    try {
+      const blogs = await API.getTrending(8);
+      if (!blogs.length) { el.innerHTML = `<p style="color:var(--text-2)">No trending blogs yet.</p>`; return; }
+      el.innerHTML = blogs.map((b, i) => `
+        <a href="/pages/blog.html?id=${b.id}" class="trending-card">
+          <div class="trending-card-img">
+            <img src="${b.cover_image || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=400'}"
+                alt="${escHtml(b.title)}" loading="lazy"
+                onerror="this.src='https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=400'">
+          </div>
+          <div class="trending-card-body">
+            <div class="trending-rank">#${i + 1} Trending · ${escHtml(b.category)}</div>
+            <div class="trending-title">${escHtml(b.title)}</div>
+            <div class="trending-meta">${b.views} views · ${b.likes_count} likes · ${b.read_time} min read</div>
+          </div>
+        </a>`).join("");
+    } catch { el.innerHTML = `<p style="color:var(--text-2)">Could not load trending.</p>`; }
+  }
+
+  // ── RECENTLY ADDED (sidebar) ────────────────────────────────────────────────
+  async function loadRecentlyAdded() {
+    const el = document.getElementById("recentlyAddedList");
+    try {
+      const blogs = await API.getRecent(5);
+      el.innerHTML = blogs.map(b => `
+        <div class="sidebar-blog" onclick="location.href='/pages/blog.html?id=${b.id}'">
+          <img class="sidebar-blog-img"
+              src="${b.cover_image || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=100'}"
+              alt="${escHtml(b.title)}"
+              onerror="this.src='https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=100'">
+          <div class="sidebar-blog-info">
+            <div class="sidebar-blog-title">${escHtml(b.title)}</div>
+            <div class="sidebar-blog-meta">${timeAgo(b.created_at)} · ${b.read_time} min</div>
+          </div>
+        </div>`).join("");
+    } catch { el.innerHTML = `<p style="font-size:0.8rem;color:var(--text-2)">No recent posts</p>`; }
+  }
+
+  // ── USER LIKES ─────────────────────────────────────────────────────────────
+  async function loadUserLikes() {
+    try {
+      const blogs = await API.getMyLikes();
+      likedIds = new Set(blogs.map(b => b.id));
+      const card = document.getElementById("likedBlogsCard");
+      const list = document.getElementById("likedBlogsList");
+      if (!blogs.length) return;
+      card.style.display = "block";
+      list.innerHTML = blogs.slice(0, 5).map(b => `
+        <div class="sidebar-blog" onclick="location.href='/pages/blog.html?id=${b.id}'">
+          <img class="sidebar-blog-img"
+               src="${b.cover_image || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=100'}"
+               alt="${escHtml(b.title)}"
+               onerror="this.src='https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=100'">
+          <div class="sidebar-blog-info">
+            <div class="sidebar-blog-title">${escHtml(b.title)}</div>
+            <div class="sidebar-blog-meta">${b.likes_count} ❤️ · ${b.read_time} min</div>
+          </div>
+        </div>`).join("");
+    } catch {}
+  }
+
+  // ── RECENTLY VIEWED (sidebar) ──────────────────────────────────────────────
+  async function loadRecentlyViewed() {
+    try {
+      const blogs = await API.getRecentlyViewed(5);
+      if (!blogs.length) return;
+      const card = document.getElementById("recentlyViewedCard");
+      const list = document.getElementById("recentlyViewedList");
+      card.style.display = "block";
+      list.innerHTML = blogs.map(b => `
+        <div class="sidebar-blog" onclick="location.href='/pages/blog.html?id=${b.id}'">
+          <img class="sidebar-blog-img"
+              src="${b.cover_image || 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=100'}"
+              alt="${escHtml(b.title)}"
+              onerror="this.src='https://images.unsplash.com/photo-1499750310107-5fef28a66643?w=100'">
+          <div class="sidebar-blog-info">
+            <div class="sidebar-blog-title">${escHtml(b.title)}</div>
+            <div class="sidebar-blog-meta">${timeAgo(b.created_at)}</div>
+          </div>
+        </div>`).join("");
+    } catch {}
+  }
+</script>
+</body>
+</html>

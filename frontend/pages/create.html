@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write — Inkwell</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="../assets/css/global.css" />
+  <style>
+    .editor-layout {
+      max-width: 860px; margin: 0 auto; padding: 40px 24px 80px;
+    }
+    .editor-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px;
+    }
+    .editor-back { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.875rem; transition: color 0.2s; }
+    .editor-back:hover { color: var(--text-0); }
+    .editor-actions { display: flex; gap: 10px; }
+
+    .editor-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+    }
+    /* Cover Image Upload */
+    .cover-upload {
+      position: relative; height: 280px; background: var(--bg-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; transition: all 0.3s;
+    }
+    .cover-upload:hover { background: var(--bg-3); }
+    .cover-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .cover-placeholder { text-align: center; pointer-events: none; }
+    .cover-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .cover-placeholder p { color: var(--text-2); font-size: 0.875rem; }
+    .cover-placeholder span { color: var(--accent-2); font-weight: 600; }
+    .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover-remove-btn {
+      position: absolute; top: 14px; right: 14px; z-index: 2;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.15); color: var(--text-0);
+      padding: 6px 14px; border-radius: 100px; font-size: 0.78rem;
+      display: none; cursor: pointer;
+    }
+    .cover-remove-btn.visible { display: block; }
+
+    .editor-body { padding: 36px 40px; display: flex; flex-direction: column; gap: 24px; }
+
+    /* Title */
+    .title-input {
+      font-family: var(--font-display); font-size: 2.2rem; line-height: 1.25;
+      color: var(--text-0); background: none; border: none; outline: none;
+      width: 100%; resize: none; letter-spacing: -0.02em;
+    }
+    .title-input::placeholder { color: var(--text-3); }
+
+    /* Meta row */
+    .editor-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 12px;
+      background: var(--bg-2); border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .tb-btn {
+      padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.82rem;
+      color: var(--text-1); background: none; transition: all 0.15s;
+      font-weight: 600; min-width: 34px; text-align: center;
+    }
+    .tb-btn:hover, .tb-btn.active { background: var(--bg-3); color: var(--text-0); }
+    .tb-sep { width: 1px; background: var(--border); margin: 4px 6px; }
+
+    /* Content area */
+    .content-area {
+      min-height: 400px; background: none; border: none; outline: none;
+      color: var(--text-0); font-size: 1.05rem; line-height: 1.8;
+      width: 100%; resize: none; font-family: var(--font-body);
+    }
+    .content-area::placeholder { color: var(--text-3); }
+
+    /* Excerpt */
+    .excerpt-area {
+      background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 16px;
+      color: var(--text-0); font-size: 0.9rem; line-height: 1.6;
+      width: 100%; resize: none; min-height: 80px; outline: none;
+      transition: border-color 0.2s;
+    }
+    .excerpt-area:focus { border-color: var(--accent); }
+    .excerpt-area::placeholder { color: var(--text-3); }
+
+    /* Cover URL */
+    .cover-url-input {
+      padding: 10px 14px; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-md); color: var(--text-0); font-size: 0.875rem;
+      outline: none; width: 100%; transition: border-color 0.2s;
+    }
+    .cover-url-input:focus { border-color: var(--accent); }
+    .cover-url-input::placeholder { color: var(--text-3); }
+
+    /* Tags */
+    .tags-input-wrap {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      padding: 10px 14px; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: var(--radius-md); cursor: text; transition: border-color 0.2s;
+    }
+    .tags-input-wrap:focus-within { border-color: var(--accent); }
+    .tag-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 10px; background: rgba(124,106,247,0.15);
+      border-radius: 100px; font-size: 0.78rem; color: var(--accent-2);
+    }
+    .tag-chip button { font-size: 1rem; line-height: 1; color: inherit; opacity: 0.7; }
+    .tag-chip button:hover { opacity: 1; }
+    .tags-input { border: none; background: none; outline: none; color: var(--text-0); font-size: 0.875rem; min-width: 100px; flex: 1; }
+
+    /* Word count */
+    .word-count { font-size: 0.78rem; color: var(--text-2); text-align: right; }
+
+    /* Publish toggle */
+    .publish-toggle { display: flex; align-items: center; gap: 12px; }
+    .toggle-switch { position: relative; width: 44px; height: 24px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--bg-3);
+      border-radius: 100px; cursor: pointer; transition: background 0.3s;
+    }
+    .toggle-slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px;
+      left: 3px; bottom: 3px; background: white; border-radius: 50%;
+      transition: transform 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--accent); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+    .toggle-label { font-size: 0.875rem; color: var(--text-1); }
+
+    @media (max-width: 640px) {
+      .editor-body { padding: 24px 20px; }
+      .title-input { font-size: 1.6rem; }
+      .editor-meta { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/pages/home.html" class="nav-logo"><div class="nav-logo-icon">✒</div>Inkwell</a>
+    <div class="nav-right" style="margin-left:auto">
+      <div class="nav-user" id="navUser" style="display:none">
+        <img class="user-avatar" src="" alt="avatar" />
+        <span class="user-name"></span>
+        <div class="user-dropdown">
+          <a class="dropdown-item" href="/pages/profile.html">Profile</a>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-item" onclick="Auth.logout()">Logout</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-body">
+  <div class="editor-layout">
+    <div class="editor-header">
+      <a href="/pages/home.html" class="editor-back">
+        ← Back to Home
+      </a>
+      <div class="editor-actions">
+        <button class="btn btn-secondary btn-sm" id="saveDraftBtn" onclick="saveDraft()">Save Draft</button>
+        <button class="btn btn-primary btn-sm" id="publishBtn" onclick="publishBlog()">Publish →</button>
+      </div>
+    </div>
+
+    <div class="editor-card">
+      <!-- Cover Image -->
+      <div class="cover-upload" id="coverUpload">
+        <input type="file" accept="image/*" id="coverFile" onchange="handleFileUpload(event)" />
+        <div class="cover-placeholder" id="coverPlaceholder">
+          <div class="cover-icon">🖼</div>
+          <p>Click to add a <span>cover image</span></p>
+          <p style="margin-top:6px;font-size:0.78rem;opacity:0.6">JPEG, PNG, WEBP up to 5MB</p>
+        </div>
+        <img class="cover-img" id="coverPreview" style="display:none" />
+        <button class="cover-remove-btn" id="coverRemoveBtn" onclick="removeCover(event)">✕ Remove</button>
+      </div>
+
+      <div class="editor-body">
+        <!-- Title -->
+        <textarea class="title-input" id="titleInput" placeholder="Your article title…" rows="2" oninput="autoResize(this); updateWordCount()"></textarea>
+
+        <!-- Meta -->
+        <div class="editor-meta">
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="categorySelect">
+              <option value="Technology">Technology</option>
+              <option value="Programming">Programming</option>
+              <option value="Design">Design</option>
+              <option value="Business">Business</option>
+              <option value="Science">Science</option>
+              <option value="Health">Health</option>
+              <option value="Lifestyle">Lifestyle</option>
+              <option value="Travel">Travel</option>
+              <option value="Food">Food</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cover Image URL <span style="color:var(--text-3);font-weight:400">(or upload above)</span></label>
+            <input type="url" class="cover-url-input" id="coverUrlInput" placeholder="https://images.unsplash.com/…" oninput="previewCoverUrl(this.value)" />
+          </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="form-group">
+          <label class="form-label">Tags <span style="color:var(--text-3);font-weight:400">(press Enter to add)</span></label>
+          <div class="tags-input-wrap" id="tagsWrap" onclick="document.getElementById('tagInput').focus()">
+            <input type="text" class="tags-input" id="tagInput" placeholder="Add tags…" maxlength="30" onkeydown="handleTagKey(event)" />
+          </div>
+        </div>
+
+        <!-- Excerpt -->
+        <div class="form-group">
+          <label class="form-label">Excerpt <span style="color:var(--text-3);font-weight:400">(optional — auto-generated if empty)</span></label>
+          <textarea class="excerpt-area" id="excerptInput" placeholder="A short summary of your article…" rows="2"></textarea>
+        </div>
+
+        <!-- Toolbar -->
+        <div>
+          <div class="toolbar" id="toolbar">
+            <button class="tb-btn" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+            <button class="tb-btn" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+            <button class="tb-btn" onclick="fmt('underline')" title="Underline"><u>U</u></button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" onclick="fmtBlock('h2')" title="Heading 2">H2</button>
+            <button class="tb-btn" onclick="fmtBlock('h3')" title="Heading 3">H3</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" onclick="fmt('insertUnorderedList')" title="Bullet list">• List</button>
+            <button class="tb-btn" onclick="fmt('insertOrderedList')" title="Numbered list">1. List</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" onclick="insertBlockquote()" title="Quote">❝</button>
+            <button class="tb-btn" onclick="insertCode()" title="Code">{'<>'}</button>
+            <button class="tb-btn" onclick="insertLink()" title="Link">🔗</button>
+            <div class="tb-sep"></div>
+            <button class="tb-btn" onclick="fmt('removeFormat')" title="Clear formatting">Clear</button>
+          </div>
+          <div
+            id="contentEditor"
+            contenteditable="true"
+            class="content-area"
+            data-placeholder="Tell your story…"
+            oninput="updateWordCount()"
+            style="min-height:400px;padding:16px;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-md) var(--radius-md);outline:none"
+          ></div>
+          <div class="word-count" id="wordCount">0 words · ~1 min read</div>
+        </div>
+
+        <!-- Publish toggle -->
+        <div class="publish-toggle">
+          <label class="toggle-switch">
+            <input type="checkbox" id="publishToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+          <span class="toggle-label" id="toggleLabel">Publish immediately</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script>
+  // Auth guard
+  if (!Auth.isLoggedIn()) { location.href = "/pages/login.html?next=create"; }
+  updateNavAuth();
+
+  // ── EDIT MODE ────────────────────────────────────────────────────────────────
+  const urlParams = new URLSearchParams(location.search);
+  const editId = urlParams.get("edit");
+  let editBlog = null;
+
+  if (editId) {
+    document.querySelector(".editor-actions button:last-child").textContent = "Update →";
+    document.querySelector(".editor-header .editor-back").textContent = "← Back";
+    API.getBlog(editId).then(blog => {
+      editBlog = blog;
+      document.getElementById("titleInput").value = blog.title;
+      document.getElementById("categorySelect").value = blog.category;
+      document.getElementById("excerptInput").value = blog.excerpt || "";
+      document.getElementById("contentEditor").innerHTML = blog.content;
+      document.getElementById("publishToggle").checked = blog.is_published;
+      if (blog.cover_image) {
+        document.getElementById("coverUrlInput").value = blog.cover_image;
+        previewCoverUrl(blog.cover_image);
+      }
+      if (blog.tags) {
+        blog.tags.split(",").forEach(t => addTag(t.trim()));
+      }
+      updateWordCount();
+    }).catch(() => showToast("Could not load blog for editing", "error"));
+  }
+
+  // Placeholder
+  const editor = document.getElementById("contentEditor");
+  editor.addEventListener("focus", () => editor.classList.add("focused"));
+  editor.addEventListener("blur", () => editor.classList.remove("focused"));
+
+  // ── TAGS ─────────────────────────────────────────────────────────────────────
+  const tags = [];
+  function handleTagKey(e) {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      const val = e.target.value.trim().replace(/,/g, "");
+      if (val && !tags.includes(val) && tags.length < 5) addTag(val);
+      e.target.value = "";
+    } else if (e.key === "Backspace" && !e.target.value && tags.length) {
+      removeTag(tags[tags.length - 1]);
+    }
+  }
+  function addTag(val) {
+    if (!val || tags.includes(val) || tags.length >= 5) return;
+    tags.push(val);
+    renderTags();
+  }
+  function removeTag(val) {
+    const idx = tags.indexOf(val);
+    if (idx > -1) { tags.splice(idx, 1); renderTags(); }
+  }
+  function renderTags() {
+    const wrap = document.getElementById("tagsWrap");
+    const input = document.getElementById("tagInput");
+    wrap.innerHTML = "";
+    tags.forEach(t => {
+      const chip = document.createElement("span");
+      chip.className = "tag-chip";
+      chip.innerHTML = `${escHtml(t)}<button onclick="removeTag('${escHtml(t)}')" type="button">×</button>`;
+      wrap.appendChild(chip);
+    });
+    wrap.appendChild(input);
+    input.focus();
+  }
+
+  // ── COVER IMAGE ───────────────────────────────────────────────────────────────
+  let coverImageUrl = "";
+  function previewCoverUrl(url) {
+    if (!url) return;
+    coverImageUrl = url;
+    const preview = document.getElementById("coverPreview");
+    const placeholder = document.getElementById("coverPlaceholder");
+    const removeBtn = document.getElementById("coverRemoveBtn");
+    preview.src = url;
+    preview.style.display = "block";
+    placeholder.style.display = "none";
+    removeBtn.classList.add("visible");
+  }
+  async function handleFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    // Preview locally
+    const reader = new FileReader();
+    reader.onload = (ev) => previewCoverUrl(ev.target.result);
+    reader.readAsDataURL(file);
+    // Upload to server
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const token = Auth.getToken();
+      const res = await fetch(`${API_BASE}/blogs/upload/image`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        coverImageUrl = `${API_BASE}${data.url}`;
+        document.getElementById("coverUrlInput").value = coverImageUrl;
+        showToast("Image uploaded!");
+      }
+    } catch { /* use local preview */ }
+  }
+  function removeCover(e) {
+    e.preventDefault(); e.stopPropagation();
+    coverImageUrl = "";
+    document.getElementById("coverPreview").style.display = "none";
+    document.getElementById("coverPreview").src = "";
+    document.getElementById("coverPlaceholder").style.display = "flex";
+    document.getElementById("coverRemoveBtn").classList.remove("visible");
+    document.getElementById("coverUrlInput").value = "";
+    document.getElementById("coverFile").value = "";
+  }
+
+  // ── TOOLBAR ───────────────────────────────────────────────────────────────────
+  function fmt(cmd) { document.execCommand(cmd, false, null); editor.focus(); }
+  function fmtBlock(tag) { document.execCommand("formatBlock", false, tag); editor.focus(); }
+  function insertBlockquote() {
+    const sel = window.getSelection();
+    const text = sel.rangeCount ? sel.toString() : "Quote here";
+    document.execCommand("insertHTML", false, `<blockquote style="border-left:3px solid #7c6af7;padding:12px 20px;margin:16px 0;color:#b8b8c8;background:rgba(124,106,247,0.05);border-radius:4px">${text}</blockquote>`);
+    editor.focus();
+  }
+  function insertCode() {
+    const sel = window.getSelection();
+    const text = sel.rangeCount ? sel.toString() : "code here";
+    document.execCommand("insertHTML", false, `<code style="background:rgba(255,255,255,0.08);padding:2px 8px;border-radius:4px;font-family:monospace;font-size:0.9em">${text}</code>`);
+    editor.focus();
+  }
+  function insertLink() {
+    const url = prompt("Enter URL:");
+    if (url) document.execCommand("createLink", false, url);
+    editor.focus();
+  }
+
+  // ── WORD COUNT ─────────────────────────────────────────────────────────────
+  function updateWordCount() {
+    const text = (editor.innerText || "").trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    const mins = Math.max(1, Math.round(words / 200));
+    document.getElementById("wordCount").textContent = `${words} words · ~${mins} min read`;
+  }
+
+  function autoResize(el) {
+    el.style.height = "auto";
+    el.style.height = el.scrollHeight + "px";
+  }
+
+  // ── TOGGLE LABEL ─────────────────────────────────────────────────────────────
+  document.getElementById("publishToggle").addEventListener("change", (e) => {
+    document.getElementById("toggleLabel").textContent = e.target.checked ? "Publish immediately" : "Save as draft";
+  });
+
+  // ── COLLECT DATA ──────────────────────────────────────────────────────────────
+  function collectData(isPublished) {
+    const title = document.getElementById("titleInput").value.trim();
+    const content = editor.innerHTML.trim();
+    const excerpt = document.getElementById("excerptInput").value.trim();
+    const category = document.getElementById("categorySelect").value;
+    const cover_image = document.getElementById("coverUrlInput").value.trim() || coverImageUrl || undefined;
+
+    if (!title) { showToast("Please add a title.", "error"); return null; }
+    if (!content || editor.innerText.trim().length < 50) { showToast("Content must be at least 50 characters.", "error"); return null; }
+
+    return {
+      title,
+      content,
+      excerpt: excerpt || undefined,
+      category,
+      cover_image: cover_image || undefined,
+      tags: tags.length ? tags.join(",") : undefined,
+      is_published: isPublished,
+    };
+  }
+
+  async function saveDraft() {
+    const data = collectData(false);
+    if (!data) return;
+    await submitBlog(data, false);
+  }
+
+  async function publishBlog() {
+    const isPublished = document.getElementById("publishToggle").checked;
+    const data = collectData(isPublished);
+    if (!data) return;
+    await submitBlog(data, isPublished);
+  }
+
+  async function submitBlog(data, isPublished) {
+    const btn = document.getElementById("publishBtn");
+    btn.disabled = true;
+    btn.classList.add("btn-loading");
+    btn.textContent = "";
+
+    try {
+      let result;
+      if (editId) {
+        result = await API.updateBlog(editId, data);
+        showToast("Blog updated!");
+      } else {
+        result = await API.createBlog(data);
+        showToast(isPublished ? "Published!" : "Saved as draft!");
+      }
+      setTimeout(() => { location.href = `/pages/blog.html?id=${result.id}`; }, 700);
+    } catch (e) {
+      showToast(e.message, "error");
+      btn.disabled = false;
+      btn.classList.remove("btn-loading");
+      btn.textContent = editId ? "Update →" : "Publish →";
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — Inkwell</title>
+  <meta name="description" content="Get in touch with the Inkwell team. We'd love to hear from you." />
+  <link rel="stylesheet" href="../assets/css/global.css" />
+  <style>
+    .contact-layout { max-width: 900px; margin: 0 auto; padding: 60px 24px 100px; }
+    .contact-hero { text-align: center; margin-bottom: 64px; }
+    .contact-hero h1 { font-family: var(--font-display); font-size: 3rem; margin-bottom: 14px; }
+    .contact-hero h1 span { background: var(--grad-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .contact-hero p { color: var(--text-2); font-size: 1.05rem; max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: start; }
+
+    /* Info cards */
+    .contact-info { display: flex; flex-direction: column; gap: 16px; }
+    .info-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px; transition: all 0.3s;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .info-card:hover { border-color: var(--border-hover); transform: translateX(4px); }
+    .info-icon {
+      width: 44px; height: 44px; border-radius: var(--radius-md);
+      background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.2);
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .info-title { font-weight: 700; font-size: 0.9rem; color: var(--text-0); margin-bottom: 4px; }
+    .info-desc { font-size: 0.82rem; color: var(--text-2); line-height: 1.5; }
+    .info-value { font-size: 0.85rem; color: var(--accent-2); margin-top: 4px; font-weight: 500; }
+
+    /* Form card */
+    .contact-form-card {
+      background: var(--bg-1); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 36px;
+    }
+    .form-title { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 24px; }
+    .contact-form { display: flex; flex-direction: column; gap: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .btn-send {
+      width: 100%; padding: 14px; background: var(--grad-1);
+      border-radius: var(--radius-md); color: #fff; font-weight: 700; font-size: 1rem;
+      border: none; cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 0 24px rgba(124,106,247,0.3);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-send:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(124,106,247,0.5); }
+    .btn-send:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .success-msg {
+      text-align: center; padding: 48px 20px;
+      animation: fadeInUp 0.5s ease;
+    }
+    .success-icon { font-size: 3rem; margin-bottom: 16px; }
+    .success-title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 8px; }
+    .success-sub { color: var(--text-2); font-size: 0.9rem; }
+
+    /* Social links */
+    .social-links { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+    .social-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; background: var(--bg-2); border: 1px solid var(--border);
+      border-radius: 100px; font-size: 0.82rem; color: var(--text-1);
+      transition: all 0.2s;
+    }
+    .social-link:hover { border-color: var(--accent); color: var(--accent-2); }
+
+    @media (max-width: 700px) {
+      .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .contact-hero h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="home.html" class="nav-logo"><div class="nav-logo-icon">✒</div>Inkwell</a>
+    <div class="nav-links">
+      <a href="home.html" class="nav-link">Home</a>
+      <a href="contact.html" class="nav-link active">Contact</a>
+    </div>
+    <div class="nav-right" style="margin-left:auto">
+      <a href="login.html" class="nav-login">Log in</a>
+      <a href="signup.html" class="nav-signup btn">Sign up</a>
+      <div class="nav-user" id="navUser" style="display:none">
+        <img class="user-avatar" src="" alt="avatar" />
+        <span class="user-name"></span>
+        <div class="user-dropdown">
+          <a class="dropdown-item" href="profile.html">Profile</a>
+          <div class="dropdown-sep"></div>
+          <div class="dropdown-item" onclick="Auth.logout()">Logout</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-body">
+  <div class="contact-layout">
+    <div class="contact-hero">
+      <h1>Get in <span>Touch</span></h1>
+      <p>Have a question, suggestion, or just want to say hello? We're always happy to hear from the Inkwell community.</p>
+    </div>
+
+    <div class="contact-grid">
+      <!-- Info -->
+      <div class="contact-info">
+        <div class="info-card">
+          <div class="info-icon">📧</div>
+          <div>
+            <div class="info-title">Email Us</div>
+            <div class="info-desc">Send us an email and we'll get back to you within 24 hours.</div>
+            <div class="info-value">hello@inkwell.dev</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">💬</div>
+          <div>
+            <div class="info-title">Community Forum</div>
+            <div class="info-desc">Join our community discussions, share feedback and connect with other writers.</div>
+            <div class="info-value">community.inkwell.dev</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🐛</div>
+          <div>
+            <div class="info-title">Report a Bug</div>
+            <div class="info-desc">Found something broken? Report it on GitHub and we'll fix it fast.</div>
+            <div class="info-value">github.com/inkwell/bugs</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">⏰</div>
+          <div>
+            <div class="info-title">Response Time</div>
+            <div class="info-desc">We aim to reply to all messages within one business day.</div>
+            <div class="info-value">Mon–Fri, 9am–6pm IST</div>
+          </div>
+        </div>
+
+        <div style="padding: 4px 0">
+          <div style="font-size:0.82rem;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px">Follow Us</div>
+          <div class="social-links">
+            <a href="#" class="social-link">𝕏 Twitter</a>
+            <a href="#" class="social-link">in LinkedIn</a>
+            <a href="#" class="social-link">⭐ GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="contact-form-card">
+        <div id="formContent">
+          <div class="form-title">Send a Message</div>
+          <form class="contact-form" id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-input" id="firstName" placeholder="John" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-input" id="lastName" placeholder="Doe" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" class="form-input" id="contactEmail" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subject *</label>
+              <select class="form-select" id="contactSubject">
+                <option value="">Select a topic…</option>
+                <option value="general">General Inquiry</option>
+                <option value="bug">Bug Report</option>
+                <option value="feature">Feature Request</option>
+                <option value="partnership">Partnership</option>
+                <option value="press">Press & Media</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message *</label>
+              <textarea class="form-textarea" id="contactMessage" placeholder="Tell us what's on your mind…" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn-send" id="sendBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              Send Message
+            </button>
+          </form>
+        </div>
+
+        <div class="success-msg" id="successMsg" style="display:none">
+          <div class="success-icon">✅</div>
+          <div class="success-title">Message Sent!</div>
+          <div class="success-sub">Thanks for reaching out. We'll get back to you within 24 hours.</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:20px" onclick="resetForm()">Send Another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-bottom">
+      <span>© 2025 Inkwell. All rights reserved.</span>
+      <span>Built with ❤️ for writers</span>
+    </div>
+  </div>
+</footer>
+
+<script src="api.js"></script>
+<script>
+  updateNavAuth();
+
+  // Pre-fill if logged in
+  const u = Auth.getUser();
+  if (u) {
+    const names = (u.full_name || u.username || "").split(" ");
+    document.getElementById("firstName").value = names[0] || "";
+    document.getElementById("lastName").value = names.slice(1).join(" ") || "";
+    document.getElementById("contactEmail").value = u.email || "";
+  }
+
+  document.getElementById("contactForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const firstName = document.getElementById("firstName").value.trim();
+    const email = document.getElementById("contactEmail").value.trim();
+    const subject = document.getElementById("contactSubject").value;
+    const message = document.getElementById("contactMessage").value.trim();
+
+    if (!firstName || !email || !subject || !message) {
+      showToast("Please fill in all required fields.", "error"); return;
+    }
+
+    const btn = document.getElementById("sendBtn");
+    btn.disabled = true; btn.textContent = "Sending…";
+
+    // Simulate send (replace with real API call or Formspree/EmailJS)
+    setTimeout(() => {
+      document.getElementById("formContent").style.display = "none";
+      document.getElementById("successMsg").style.display = "block";
+    }, 1200);
+  });
+
+  function resetForm() {
+    document.getElementById("contactForm").reset();
+    document.getElementById("formContent").style.display = "block";
+    document.getElementById("successMsg").style.display = "none";
+    document.getElementById("sendBtn").disabled = false;
+    document.getElementById("sendBtn").textContent = "Send Message";
+  }
+</script>
+</body>
+</html>

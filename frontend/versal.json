@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "pages/**/*.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/(.*)\\.html", "dest": "/pages/$1.html" },
+    { "src": "/", "dest": "/pages/home.html" },
+    { "src": "/(.*)", "dest": "/pages/$1.html" }
+  ]
+}

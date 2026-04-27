@@ -1,0 +1,183 @@
+### ─── INKWELL API TEST SUITE ───────────────────────────────────────────────
+### Use with the "REST Client" VS Code extension (Huachao Mao)
+### Click "Send Request" above each block
+
+@BASE = http://127.0.0.1:8000
+@TOKEN = PASTE_YOUR_TOKEN_HERE
+
+### ─── AUTH ──────────────────────────────────────────────────────────────────
+
+### 1. Signup
+POST {{BASE}}/auth/signup
+Content-Type: application/json
+
+{
+  "username": "devuser",
+  "email": "dev@inkwell.com",
+  "password": "password123",
+  "full_name": "Dev User"
+}
+
+###
+
+### 2. Login (copy access_token from response → paste above in @TOKEN)
+POST {{BASE}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "dev@inkwell.com",
+  "password": "password123"
+}
+
+###
+
+### 3. Get Current User
+GET {{BASE}}/auth/me
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 4. Update Profile
+PUT {{BASE}}/auth/me
+Content-Type: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+  "full_name": "Updated Name",
+  "bio": "Full-stack developer and writer"
+}
+
+### ─── BLOGS ──────────────────────────────────────────────────────────────────
+
+### 5. Get All Blogs
+GET {{BASE}}/blogs
+
+###
+
+### 6. Get Blogs (search + filter + sort)
+GET {{BASE}}/blogs?search=tech&category=Technology&sort_by=popular&page=1&per_page=6
+
+###
+
+### 7. Get Trending
+GET {{BASE}}/blogs/trending?limit=5
+
+###
+
+### 8. Get Recent
+GET {{BASE}}/blogs/recent?limit=5
+
+###
+
+### 9. Get All Categories
+GET {{BASE}}/blogs/categories
+
+###
+
+### 10. Create Blog
+POST {{BASE}}/blogs
+Content-Type: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+  "title": "Getting Started with FastAPI and PostgreSQL",
+  "content": "FastAPI is a modern, fast web framework for building APIs with Python. In this comprehensive guide we will walk through setting up a complete REST API with database integration, authentication, and deployment. Let us dive in and explore all the amazing features FastAPI has to offer.",
+  "excerpt": "A complete guide to building production APIs with FastAPI.",
+  "category": "Programming",
+  "tags": "python,fastapi,postgresql",
+  "cover_image": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800",
+  "is_published": true
+}
+
+###
+
+### 11. Get Single Blog (replace 1 with actual ID)
+GET {{BASE}}/blogs/1
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 12. Update Blog
+PUT {{BASE}}/blogs/1
+Content-Type: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+  "title": "Updated: Getting Started with FastAPI",
+  "tags": "python,fastapi,api,backend"
+}
+
+###
+
+### 13. Delete Blog
+DELETE {{BASE}}/blogs/1
+Authorization: Bearer {{TOKEN}}
+
+### ─── INTERACTIONS ────────────────────────────────────────────────────────────
+
+### 14. Toggle Like (blog_id=1)
+POST {{BASE}}/likes?blog_id=1
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 15. My Liked Blogs
+GET {{BASE}}/likes
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 16. Check if Liked
+GET {{BASE}}/blogs/1/liked
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 17. Add Comment
+POST {{BASE}}/blogs/1/comments
+Content-Type: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+  "content": "Great article! Really helped me understand FastAPI better."
+}
+
+###
+
+### 18. Get Comments
+GET {{BASE}}/blogs/1/comments
+
+###
+
+### 19. Delete Comment (replace 1 with comment ID)
+DELETE {{BASE}}/comments/1
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 20. Toggle Bookmark
+POST {{BASE}}/bookmarks?blog_id=1
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 21. My Bookmarks
+GET {{BASE}}/bookmarks
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 22. Recently Viewed
+GET {{BASE}}/recently-viewed?limit=10
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 23. My Analytics Dashboard
+GET {{BASE}}/analytics/me
+Authorization: Bearer {{TOKEN}}
+
+###
+
+### 24. Health Check
+GET {{BASE}}/health
